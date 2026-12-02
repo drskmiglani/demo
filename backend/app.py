@@ -41,7 +41,10 @@ def handle_http_error(error):
 @app.errorhandler(APIError)
 @app.errorhandler(RequestError)
 def handle_database_error(error):
-    app.logger.error("Supabase request failed (%s)", getattr(error, "code", type(error).__name__))
+    if isinstance(error, APIError) and error.code == "42703":
+        app.logger.error("Supabase request failed (%s): %s", error.code, error.message)
+    else:
+        app.logger.error("Supabase request failed (%s)", getattr(error, "code", type(error).__name__))
     return jsonify(error="Database request failed"), 502
 
 
